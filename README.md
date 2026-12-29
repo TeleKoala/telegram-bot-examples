@@ -8,14 +8,15 @@ Small Telegram bots you can read in one sitting: one file each, no framework, on
 |---|---|---|
 | [Auto like](auto-like) | Leaves a reaction under every new channel post | [Python](auto-like/bot.py) · [JavaScript](auto-like/bot.mjs) · [TypeScript](auto-like/bot.ts) · [Ruby](auto-like/bot.rb) · [Go](auto-like/bot.go) · [Rust](auto-like/rust/src/main.rs) · [C#](auto-like/bot.cs) · [Dart](auto-like/bot.dart) · [PHP](auto-like/bot.php) · [Perl](auto-like/bot.pl) · [Bash](auto-like/bot.sh) · [PowerShell](auto-like/bot.ps1) · [Clojure](auto-like/bot.clj) · [Nim](auto-like/bot.nim) |
 | [Moderation](moderation) | Deletes links and join / leave messages in groups, with switches at the top | [Python](moderation/bot.py) · [JavaScript](moderation/bot.mjs) · [Ruby](moderation/bot.rb) |
-
-More bots follow: captcha and welcome message.
+| [Welcome](welcome) | Greets new group members by name | [Python](welcome/bot.py) · [JavaScript](welcome/bot.mjs) · [TypeScript](welcome/bot.ts) · [Ruby](welcome/bot.rb) · [Go](welcome/bot.go) |
+| [Captcha](captcha) | Mutes newcomers until they tap a button, removes those who do not | [Python](captcha/bot.py) · [JavaScript](captcha/bot.mjs) · [Ruby](captcha/bot.rb) |
+| [Repeat](repeat) | Posts the same message to a group every few hours | [Python](repeat/bot.py) · [JavaScript](repeat/bot.mjs) · [Go](repeat/bot.go) |
 
 ## Run one
 
 1. Open [@BotFather](https://t.me/BotFather), send `/newbot` and copy the token.
 2. Start the bot with the token in the environment, for example `BOT_TOKEN=123:abc python3 auto-like/bot.py`.
-3. Add the bot to your channel as an admin.
+3. Add the bot to your channel or group; each bot's page says which rights it needs.
 
 The token is read from `BOT_TOKEN` and never written into the code, so you cannot commit it by accident. Whoever has the token controls the bot.
 
