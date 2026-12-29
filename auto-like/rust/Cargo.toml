@@ -1,0 +1,9 @@
+[package]
+name = "auto-like"
+version = "1.0.0"
+edition = "2021"
+
+# Rust's standard library has no HTTPS client and no JSON, so two small crates do that.
+[dependencies]
+ureq = { version = "2", features = ["json"] }
+serde_json = "1"

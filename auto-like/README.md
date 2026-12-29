@@ -6,11 +6,21 @@ Leaves one reaction under every new post of the channels it is an admin of. It p
 |---|---|---|
 | [Python](bot.py) | `BOT_TOKEN=123:abc python3 bot.py` | Python 3.8+ |
 | [JavaScript](bot.mjs) | `BOT_TOKEN=123:abc node bot.mjs` | Node.js 18+ |
-| [Go](bot.go) | `BOT_TOKEN=123:abc go run bot.go` | Go 1.21+ |
-| [PHP](bot.php) | `BOT_TOKEN=123:abc php bot.php` | PHP 8.0+ |
+| [TypeScript](bot.ts) | `BOT_TOKEN=123:abc deno run --allow-net --allow-env bot.ts` | Deno 2+ |
 | [Ruby](bot.rb) | `BOT_TOKEN=123:abc ruby bot.rb` | Ruby 3.0+ |
+| [Go](bot.go) | `BOT_TOKEN=123:abc go run bot.go` | Go 1.21+ |
+| [Rust](rust/src/main.rs) | `BOT_TOKEN=123:abc cargo run --release` in `rust/` | Rust, two crates |
+| [C#](bot.cs) | `BOT_TOKEN=123:abc dotnet run bot.cs` | .NET 10+ |
+| [Dart](bot.dart) | `BOT_TOKEN=123:abc dart run bot.dart` | Dart 3+ |
+| [PHP](bot.php) | `BOT_TOKEN=123:abc php bot.php` | PHP 8.0+ |
+| [Perl](bot.pl) | `BOT_TOKEN=123:abc perl bot.pl` | Perl 5.14+ |
+| [Bash](bot.sh) | `BOT_TOKEN=123:abc bash bot.sh` | curl and jq |
+| [PowerShell](bot.ps1) | `$env:BOT_TOKEN = '123:abc'; pwsh bot.ps1` | PowerShell 7+ |
+| [Clojure](bot.clj) | `BOT_TOKEN=123:abc bb bot.clj` | Babashka |
+| [Nim](bot.nim) | `BOT_TOKEN=123:abc nim r -d:ssl bot.nim` | Nim 2+ |
 
-None of them needs a package.
+Fourteen languages, the same bot. Every version uses only what ships with the language; Rust is the exception, because its standard library has no HTTPS client and no JSON.
+
 
 ## Set up
 

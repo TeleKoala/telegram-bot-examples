@@ -2,11 +2,11 @@
 
 **[🌿 telekoala.com](https://telekoala.com)** · [Free hosted bots](https://github.com/TeleKoala/koala-bots) · [Awesome Telegram lists](https://github.com/TeleKoala/awesome-telegram)
 
-Small Telegram bots you can read in one sitting: one file each, no framework, no packages, only the language's standard library and the [Bot API](https://core.telegram.org/bots/api). The same bot is written in several languages so you can compare them line by line.
+Small Telegram bots you can read in one sitting: one file each, no framework, only the language's standard library and the [Bot API](https://core.telegram.org/bots/api). The same bot is written in several languages so you can compare them line by line.
 
 | Bot | What it does | Languages |
 |---|---|---|
-| [Auto like](auto-like) | Leaves a reaction under every new channel post | [Python](auto-like/bot.py) · [JavaScript](auto-like/bot.mjs) · [Go](auto-like/bot.go) · [PHP](auto-like/bot.php) · [Ruby](auto-like/bot.rb) |
+| [Auto like](auto-like) | Leaves a reaction under every new channel post | [Python](auto-like/bot.py) · [JavaScript](auto-like/bot.mjs) · [TypeScript](auto-like/bot.ts) · [Ruby](auto-like/bot.rb) · [Go](auto-like/bot.go) · [Rust](auto-like/rust/src/main.rs) · [C#](auto-like/bot.cs) · [Dart](auto-like/bot.dart) · [PHP](auto-like/bot.php) · [Perl](auto-like/bot.pl) · [Bash](auto-like/bot.sh) · [PowerShell](auto-like/bot.ps1) · [Clojure](auto-like/bot.clj) · [Nim](auto-like/bot.nim) |
 | [Moderation](moderation) | Deletes links and join / leave messages in groups, with switches at the top | [Python](moderation/bot.py) · [JavaScript](moderation/bot.mjs) · [Ruby](moderation/bot.rb) |
 
 More bots follow: captcha and welcome message.
