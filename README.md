@@ -7,8 +7,9 @@ Small Telegram bots you can read in one sitting: one file each, no framework, no
 | Bot | What it does | Languages |
 |---|---|---|
 | [Auto like](auto-like) | Leaves a reaction under every new channel post | [Python](auto-like/bot.py) · [JavaScript](auto-like/bot.mjs) · [Go](auto-like/bot.go) · [PHP](auto-like/bot.php) · [Ruby](auto-like/bot.rb) |
+| [Moderation](moderation) | Deletes links and join / leave messages in groups, with switches at the top | [Python](moderation/bot.py) · [JavaScript](moderation/bot.mjs) · [Ruby](moderation/bot.rb) |
 
-More bots follow: captcha, welcome message, removing join messages.
+More bots follow: captcha and welcome message.
 
 ## Run one
 
