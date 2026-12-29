@@ -1,0 +1,35 @@
+# 🐨 Telegram bot examples
+
+**[🌿 telekoala.com](https://telekoala.com)** · [Free hosted bots](https://github.com/TeleKoala/koala-bots) · [Awesome Telegram lists](https://github.com/TeleKoala/awesome-telegram)
+
+Small Telegram bots you can read in one sitting: one file each, no framework, no packages, only the language's standard library and the [Bot API](https://core.telegram.org/bots/api). The same bot is written in several languages so you can compare them line by line.
+
+| Bot | What it does | Languages |
+|---|---|---|
+| [Auto like](auto-like) | Leaves a reaction under every new channel post | [Python](auto-like/bot.py) · [JavaScript](auto-like/bot.mjs) · [Go](auto-like/bot.go) · [PHP](auto-like/bot.php) · [Ruby](auto-like/bot.rb) |
+
+More bots follow: captcha, welcome message, removing join messages.
+
+## Run one
+
+1. Open [@BotFather](https://t.me/BotFather), send `/newbot` and copy the token.
+2. Start the bot with the token in the environment, for example `BOT_TOKEN=123:abc python3 auto-like/bot.py`.
+3. Add the bot to your channel as an admin.
+
+The token is read from `BOT_TOKEN` and never written into the code, so you cannot commit it by accident. Whoever has the token controls the bot.
+
+## How they work
+
+Every example uses long polling: it asks Telegram for news with `getUpdates` and Telegram answers as soon as something happens. That needs no domain, no certificate and no open port, so it runs on a laptop, a Raspberry Pi or the smallest server. Only one program can poll with the same token at a time.
+
+## No server? Use ours
+
+The same bots run for free at Telekoala: [@Koala_like1_bot](https://t.me/Koala_like1_bot?startchannel&admin=manage_chat) and [eighteen more](https://telekoala.com/en/koala-bots). One tap to add, nothing to host.
+
+## License
+
+[MIT](LICENSE). Copy, change and ship it.
+
+---
+
+🐨 From [Telekoala](https://telekoala.com), the koala's tree of Telegram bots, channels, groups and stickers.
