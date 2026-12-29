@@ -3,6 +3,8 @@
 // Run: BOT_TOKEN=123:abc node bot.mjs   (Node.js 18+, no packages needed)
 // The bot must be an admin of the group with the rights to ban users and delete messages.
 
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+
 // ---- Options -------------------------------------------------------------
 const QUESTION = "Hi {name}! Tap the button within 2 minutes, so we know you are human.";
 const BUTTON = "I am human 🙋";
@@ -11,6 +13,8 @@ const SECONDS = 120; // time to tap
 
 const TOKEN = process.env.BOT_TOKEN; // from @BotFather; never write it into the code
 const API = process.env.TELEGRAM_API || "https://api.telegram.org"; // change only for your own Bot API server
+
+const STATE = "captcha-state.json"; // who still has to tap, kept across restarts
 
 if (!TOKEN) throw new Error("Set BOT_TOKEN first");
 
@@ -21,7 +25,13 @@ const FREE = Object.fromEntries(
   ),
 );
 
-const waiting = new Map(); // "chat:user" -> { chat, user, question, deadline }
+// "chat:user" -> { chat, user, question, deadline }
+const waiting = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : {};
+
+function save() {
+  writeFileSync(STATE + ".tmp", JSON.stringify(waiting));
+  renameSync(STATE + ".tmp", STATE); // swap in one step, so a crash never leaves half a file
+}
 
 async function call(method, params) {
   const response = await fetch(`${API}/bot${TOKEN}/${method}`, {
@@ -46,7 +56,8 @@ async function ask(message) {
       text: QUESTION.replace("{name}", member.first_name),
       reply_markup: { inline_keyboard: [[{ text: BUTTON, callback_data: String(member.id) }]] },
     });
-    waiting.set(`${chat}:${member.id}`, { chat, user: member.id, question: question.message_id, deadline: Date.now() + SECONDS * 1000 });
+    waiting[`${chat}:${member.id}`] = { chat, user: member.id, question: question.message_id, deadline: Date.now() + SECONDS * 1000 };
+    save();
   }
 }
 
@@ -58,15 +69,17 @@ async function tapped(query) {
     return;
   }
   await call("restrictChatMember", { chat_id: chat, user_id: user, permissions: FREE });
-  waiting.delete(`${chat}:${user}`);
+  delete waiting[`${chat}:${user}`];
+  save();
   await call("answerCallbackQuery", { callback_query_id: query.id, text: "Welcome!" });
   await call("deleteMessage", { chat_id: chat, message_id: query.message.message_id });
 }
 
 async function showOutTheSilent() {
-  for (const [key, { chat, user, question, deadline }] of [...waiting]) {
+  for (const [key, { chat, user, question, deadline }] of Object.entries(waiting)) {
     if (Date.now() < deadline) continue;
-    waiting.delete(key);
+    delete waiting[key];
+    save();
     try {
       // A ban for one minute is a kick: they can join again and try once more.
       await call("banChatMember", { chat_id: chat, user_id: user, until_date: Math.floor(Date.now() / 1000) + 60 });

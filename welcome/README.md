@@ -11,7 +11,7 @@ DELETE_PREVIOUS = True  # keep only the newest welcome in the chat
 |---|---|---|
 | [Python](bot.py) | `BOT_TOKEN=123:abc python3 bot.py` | Python 3.8+ |
 | [JavaScript](bot.mjs) | `BOT_TOKEN=123:abc node bot.mjs` | Node.js 18+ |
-| [TypeScript](bot.ts) | `BOT_TOKEN=123:abc deno run --allow-net --allow-env bot.ts` | Deno 2+ |
+| [TypeScript](bot.ts) | `BOT_TOKEN=123:abc deno run --allow-net --allow-env --allow-read --allow-write bot.ts` | Deno 2+ |
 | [Ruby](bot.rb) | `BOT_TOKEN=123:abc ruby bot.rb` | Ruby 3.0+ |
 | [Go](bot.go) | `BOT_TOKEN=123:abc go run bot.go` | Go 1.21+ |
 
@@ -27,7 +27,8 @@ None of them needs a package.
 
 - When several people are added at once, they share one welcome: "Welcome, Bo, Cy!".
 - Other bots get no welcome.
-- With `DELETE_PREVIOUS` on, the chat never fills up with greetings: each new one replaces the last. The bot keeps the last message in memory, so after a restart one old welcome stays.
+- With `DELETE_PREVIOUS` on, the chat never fills up with greetings: each new one replaces the last.
+- The bot remembers its last welcome per group in `welcome-state.json` next to the file, so this also works after a restart.
 - Telegram no longer reports who joins in very large groups, so the bot stays quiet there.
 
 ## Rather not host it?

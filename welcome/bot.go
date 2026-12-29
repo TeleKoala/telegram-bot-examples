@@ -22,6 +22,8 @@ const (
 
 // --------------------------------------------------------------------------
 
+const state = "welcome-state.json" // the newest welcome of each chat, kept across restarts
+
 var (
 	token  = os.Getenv("BOT_TOKEN")    // from @BotFather; never write it into the code
 	api    = os.Getenv("TELEGRAM_API") // set only for your own Bot API server
@@ -77,6 +79,9 @@ func main() {
 		api = "https://api.telegram.org"
 	}
 	last := map[int64]int{} // chat id -> message id of our newest welcome there
+	if data, err := os.ReadFile(state); err == nil {
+		json.Unmarshal(data, &last)
+	}
 	offset := 0
 	for {
 		var updates []update
@@ -111,6 +116,9 @@ func main() {
 			}
 			previous := last[chat]
 			last[chat] = sent.MessageID
+			data, _ := json.Marshal(last)
+			os.WriteFile(state+".tmp", data, 0o644)
+			os.Rename(state+".tmp", state) // swap in one step, so a crash never leaves half a file
 			if deletePrevious && previous != 0 {
 				if err := call("deleteMessage", map[string]any{"chat_id": chat, "message_id": previous}, nil); err != nil {
 					log.Println("could not delete the old welcome:", err)

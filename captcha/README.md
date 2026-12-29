@@ -33,7 +33,8 @@ It works in supergroups. Telegram turns a group into one as soon as it gets a pu
 
 ## Good to know
 
-- The list of people who still have to tap lives in memory. After a restart they stay muted until an admin frees them. For a busy group, keep the list in a file or a small database.
+- The list of people who still have to tap is kept in `captcha-state.json` next to the file. After a restart the bot carries on where it stopped: buttons still work, and whoever ran out of time meanwhile is removed.
+- One small file is enough for normal groups. For a very busy one, move the list to SQLite.
 - After the tap the bot allows everything; the limits you set for the whole group still apply on top.
 - One button stops simple spam scripts, not a person who wants in.
 

@@ -25,8 +25,8 @@ None of them needs a package.
 ## Good to know
 
 - This is the shortest example here: it never calls `getUpdates`, because it does not listen. It only sends, sleeps and sends again.
-- The first message goes out right when the bot starts.
-- The bot keeps the last message in memory, so after a restart one old copy stays.
+- The first message goes out right when the bot starts for the first time.
+- The bot keeps its last post and the time in `repeat-state.json` next to the file. After a restart it waits for the rest of the pause and still removes the old copy.
 - It works in a channel too, if the bot is an admin there.
 
 ## Rather not host it?

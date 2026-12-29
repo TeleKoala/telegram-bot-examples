@@ -13,11 +13,18 @@ SECONDS = 120 # time to tap
 
 TOKEN = ENV.fetch("BOT_TOKEN") # from @BotFather; never write it into the code
 API = ENV.fetch("TELEGRAM_API", "https://api.telegram.org") # change only for your own Bot API server
+STATE = "captcha-state.json" # who still has to tap, kept across restarts
 
 # Everything a member may send again after the tap; the group's own limits still apply on top.
 FREE = %w[messages audios documents photos videos video_notes voice_notes polls other_messages].to_h { |what| ["can_send_#{what}", true] }
 
-WAITING = {} # [chat id, user id] => [message id of the question, time when it runs out]
+# "chat:user" => [chat id, user id, message id of the question, time when it runs out]
+WAITING = File.exist?(STATE) ? JSON.parse(File.read(STATE)) : {}
+
+def save
+  File.write("#{STATE}.tmp", WAITING.to_json)
+  File.rename("#{STATE}.tmp", STATE) # swap in one step, so a crash never leaves half a file
+end
 
 def call(method, **params)
   uri = URI("#{API}/bot#{TOKEN}/#{method}")
@@ -36,7 +43,8 @@ def ask(message)
     # The button carries the newcomer's id, so nobody else can tap for them.
     keyboard = { inline_keyboard: [[{ text: BUTTON, callback_data: member["id"].to_s }]] }
     question = call("sendMessage", chat_id: chat, text: QUESTION.sub("{name}") { member["first_name"] }, reply_markup: keyboard)
-    WAITING[[chat, member["id"]]] = [question["message_id"], Time.now + SECONDS]
+    WAITING["#{chat}:#{member["id"]}"] = [chat, member["id"], question["message_id"], Time.now.to_f + SECONDS]
+    save
   end
 end
 
@@ -45,14 +53,16 @@ def tapped(query)
   user = query["from"]["id"]
   return call("answerCallbackQuery", callback_query_id: query["id"], text: "This button is for someone else.") if query["data"] != user.to_s
   call("restrictChatMember", chat_id: chat, user_id: user, permissions: FREE)
-  WAITING.delete([chat, user])
+  WAITING.delete("#{chat}:#{user}")
+  save
   call("answerCallbackQuery", callback_query_id: query["id"], text: "Welcome!")
   call("deleteMessage", chat_id: chat, message_id: query["message"]["message_id"])
 end
 
 def show_out_the_silent
-  WAITING.select { |_, (_, deadline)| Time.now >= deadline }.each do |(chat, user), (question, _)|
-    WAITING.delete([chat, user])
+  WAITING.select { |_, entry| Time.now.to_f >= entry.last }.each do |key, (chat, user, question, _)|
+    WAITING.delete(key)
+    save
     # A ban for one minute is a kick: they can join again and try once more.
     call("banChatMember", chat_id: chat, user_id: user, until_date: Time.now.to_i + 60)
     call("deleteMessage", chat_id: chat, message_id: question)

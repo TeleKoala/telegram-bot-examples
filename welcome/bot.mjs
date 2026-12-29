@@ -2,6 +2,8 @@
 //
 // Run: BOT_TOKEN=123:abc node bot.mjs   (Node.js 18+, no packages needed)
 
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+
 // ---- Options -------------------------------------------------------------
 const WELCOME = "Welcome, {name}! 👋 Glad you are here."; // {name} becomes the first name
 const DELETE_PREVIOUS = true; // keep only the newest welcome in the chat
@@ -9,6 +11,8 @@ const DELETE_PREVIOUS = true; // keep only the newest welcome in the chat
 
 const TOKEN = process.env.BOT_TOKEN; // from @BotFather; never write it into the code
 const API = process.env.TELEGRAM_API || "https://api.telegram.org"; // change only for your own Bot API server
+
+const STATE = "welcome-state.json"; // the newest welcome of each chat, kept across restarts
 
 if (!TOKEN) throw new Error("Set BOT_TOKEN first");
 
@@ -26,7 +30,14 @@ async function call(method, params) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const last = new Map(); // chat id -> message id of our newest welcome there
+// chat id -> message id of our newest welcome there
+const last = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : {};
+
+function save() {
+  writeFileSync(STATE + ".tmp", JSON.stringify(last));
+  renameSync(STATE + ".tmp", STATE); // swap in one step, so a crash never leaves half a file
+}
+
 let offset = 0;
 while (true) {
   let updates;
@@ -47,8 +58,9 @@ while (true) {
     const chat = message.chat.id;
     try {
       const sent = await call("sendMessage", { chat_id: chat, text: WELCOME.replace("{name}", names.join(", ")) });
-      const previous = last.get(chat);
-      last.set(chat, sent.message_id);
+      const previous = last[chat];
+      last[chat] = sent.message_id;
+      save();
       if (DELETE_PREVIOUS && previous) await call("deleteMessage", { chat_id: chat, message_id: previous });
     } catch (error) {
       console.error("welcome failed:", error.message);

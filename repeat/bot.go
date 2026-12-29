@@ -22,6 +22,8 @@ const (
 
 // --------------------------------------------------------------------------
 
+const stateFile = "repeat-state.json" // the last post and its time, kept across restarts
+
 var (
 	token  = os.Getenv("BOT_TOKEN")    // from @BotFather; never write it into the code
 	chat   = os.Getenv("CHAT_ID")      // "@yourgroup", or a number like -1001234567890 for a private group
@@ -61,23 +63,34 @@ func main() {
 	if api == "" {
 		api = "https://api.telegram.org"
 	}
+	var state struct {
+		MessageID int   `json:"message_id"` // the last post
+		At        int64 `json:"at"`         // when it was sent
+	}
+	if data, err := os.ReadFile(stateFile); err == nil {
+		json.Unmarshal(data, &state)
+	}
 	// No getUpdates here: this bot never listens, it only speaks.
-	previous := 0
 	for {
+		// After a restart the bot waits for what is left of the pause, instead of posting again at once.
+		time.Sleep(time.Until(time.Unix(state.At, 0).Add(every)))
 		var sent struct {
 			MessageID int `json:"message_id"`
 		}
 		if err := call("sendMessage", map[string]any{"chat_id": chat, "text": text}, &sent); err != nil {
 			log.Println("could not post:", err)
-		} else {
-			old := previous
-			previous = sent.MessageID
-			if deletePrevious && old != 0 {
-				if err := call("deleteMessage", map[string]any{"chat_id": chat, "message_id": old}, nil); err != nil {
-					log.Println("could not delete the old copy:", err)
-				}
+			time.Sleep(time.Minute)
+			continue
+		}
+		old := state.MessageID
+		state.MessageID, state.At = sent.MessageID, time.Now().Unix()
+		data, _ := json.Marshal(state)
+		os.WriteFile(stateFile+".tmp", data, 0o644)
+		os.Rename(stateFile+".tmp", stateFile) // swap in one step, so a crash never leaves half a file
+		if deletePrevious && old != 0 {
+			if err := call("deleteMessage", map[string]any{"chat_id": chat, "message_id": old}, nil); err != nil {
+				log.Println("could not delete the old copy:", err)
 			}
 		}
-		time.Sleep(every)
 	}
 }
