@@ -34,4 +34,4 @@ The same bots run for free at Telekoala: [@Koala_like1_bot](https://t.me/Koala_l
 
 ---
 
-🐨 From [Telekoala](https://telekoala.com), the koala's tree of Telegram bots, channels, groups and stickers.
+🐨 From [Telekoala](https://telekoala.com), the koala's tree of Telegram bots, channels, groups and stickers. Your own channel, group or bot can have [its own little website](https://treehouse.im) too, free with [@TreehouseIMBot](https://t.me/TreehouseIMBot).
